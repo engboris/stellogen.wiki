@@ -6,12 +6,23 @@ This guide walks you through the basics.
 
 ---
 
+## Comments
+
+```stellogen
+' single line
+
+'''
+multi
+line
+'''
+```
+
 ## Terms and Unification
 
 A **term** is either:
 
 * A variable: starts with uppercase (`X`, `Y`, `Var`).
-* A function: a sequence beginning with a lowercase symbol, followed by terms (`(f a X)`).
+* A function: a sequence beginning with a lowercase or special symbol, followed by terms (`(f a X)`).
 
 Examples:
 
@@ -25,11 +36,81 @@ X
 **Unification** = finding substitutions that make two terms identical.
 
 ```stellogen
+'''
 (f X)  ~  (f (h a))    =>  {X := (h a)}
 (f X)  ~  X            =>  ❌ (circular)
 (f X)  ~  (g X)        =>  ❌ (different heads)
+'''
 ```
 
+**All Stellogen expressions are actually terms.**
+
+---
+
+## Syntactic sugar
+
+### Omission
+
+A constant can be written without parentheses: `f` instead of `(f)`.
+
+### Cons lists
+
+```stellogen
+[a b c]
+```
+
+means
+
+```stellogen
+(%cons a (%cons b %nil))
+```
+
+The empty list is `[]` (denoting the constant `%nil`).
+
+### Stacks
+
+```stellogen
+<a b c>
+```
+
+is an interactive application representing
+
+```stellogen
+(a (b c))
+```
+
+### Groups
+
+```
+{ a b c }
+```
+
+means
+
+```
+(%group a b c)
+```
+
+### Special operators
+
+Some special operators are written as prefix of the expression:
+
+```stellogen
+#(f X)
+#[(f X)]
+@(f X)
+@[(f X)]
+```
+
+### Macros
+
+It is possible to declare aliases for expressions:
+
+```
+(new-declaration (spec X Y) (:= X Y))
+```
+
+after this declaration, `(spec X Y)` stands for `(:= X Y)`.
 ---
 
 ## Rays
@@ -43,15 +124,17 @@ A **ray** is a term with polarity:
 Two rays interact if they have opposite polarities **and** their terms unify:
 
 ```stellogen
+'''
 (+f X)   ~   (-f (h a))    =>  {X := (h a)}
 (+f X)   ~   (+f a)        =>  ❌ (same polarity)
+'''
 ```
 
 ---
 
 ## Stars and Constellations
 
-* A **star** is a collection of rays between square brackets `[ ]`:
+* A **star** is a cons list of rays:
 
   ```stellogen
   [(+f X) (-f (h a)) (+g Y)]
@@ -59,7 +142,7 @@ Two rays interact if they have opposite polarities **and** their terms unify:
 
   Empty star: `[]`
 
-* A **constellation** is a set of stars between braces `{ }`:
+* A **constellation** is a group of stars `{ }`:
 
   ```stellogen
   { (+f X) (-f X) (+g a) }
@@ -129,10 +212,6 @@ You can refer to identifiers with `#`:
 
 Unlike functions, order does not matter.
 
----
-
-## Focus
-
 You can focus all stars of a constellation with `@`:
 
 ```stellogen
@@ -173,17 +252,11 @@ This evaluates and stores the resulting constellation.
 
 ---
 
-## Commands
+## Let's write a program
 
-* **Comments**:
+A program consists in a series of commands.
 
-  ```stellogen
-  ' single line
-  '''
-  multi
-  line
-  '''
-  ```
+### Commands
 
 * **Show without execution**:
 
@@ -196,6 +269,19 @@ This evaluates and stores the resulting constellation.
   ```stellogen
   <show interact { [+a] [-a b] }>
   ```
+
+### Example
+
+```stellogen
+(:= add {
+  [(+add 0 Y Y)]
+  [(-add X Y Z) (+add (s X) Y (s Z))]})
+
+' 2 + 2 = R
+(:= query [(-add <s s 0> <s s 0> R) R])
+
+(show (interact #add @#query))
+```
 
 ---
 
@@ -241,19 +327,19 @@ This asks: *Who are the children of `b`?*
 
 ---
 
+## Expect assertion
+
+```
+(== x y)
+```
+
+does nothing if `x` and `y` are equal or fails with an error when they are different.
+
+---
+
 ## Processes
 
 A **process** chains constellations step by step:
-
-```stellogen
-c = process
-  +n0(0).
-  -n0(X) +n1(s(X)).
-  -n1(X) +n2(s(X)).
-end
-```
-
-This works like:
 
 ```stellogen
 (:= c (process
