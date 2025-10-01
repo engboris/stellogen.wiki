@@ -106,11 +106,12 @@ Some special operators are written as prefix of the expression:
 
 It is possible to declare aliases for expressions:
 
-```
+```stellogen
 (new-declaration (spec X Y) (:= X Y))
 ```
 
 after this declaration, `(spec X Y)` stands for `(:= X Y)`.
+
 ---
 
 ## Rays
