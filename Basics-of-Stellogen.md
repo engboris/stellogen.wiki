@@ -73,7 +73,7 @@ The empty list is `[]` (denoting the constant `%nil`).
 <a b c>
 ```
 
-is an interactive application representing
+represents the successive applications
 
 ```stellogen
 (a (b c))
